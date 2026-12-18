@@ -1,0 +1,32 @@
+name: Compilar CDT Inspector 5.0
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CDT-Inspector-v5.0/**'
+      - '.github/workflows/build-cdt-v5.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: CDT-Inspector-v5.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+      - name: Pruebas
+        run: python -m unittest -v test_lab
+      - name: Instalar empaquetador
+        run: python -m pip install pyinstaller==6.13.0
+      - name: Generar ejecutable
+        run: python -m PyInstaller --clean --noconfirm --onefile --windowed --name CDT-Inspector-v5.0 main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CDT-Inspector-v5.0-Windows-x64
+          path: CDT-Inspector-v5.0/dist/CDT-Inspector-v5.0.exe
+          if-no-files-found: error
